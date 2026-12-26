@@ -1,0 +1,32 @@
+name: Package chart
+description: Lint and package a Helm chart. Requires Helm.
+
+inputs:
+  path:
+    description: Directory with the Helm chart.
+    required: true
+  destination:
+    description: Directory where the package is created.
+    required: true
+
+outputs:
+  name:
+    description: Name of the chart.
+    value: ${{ steps.package.outputs.name }}
+  version:
+    description: Version of the chart.
+    value: ${{ steps.package.outputs.version }}
+  package:
+    description: Path to the created package.
+    value: ${{ steps.package.outputs.package }}
+
+runs:
+  using: composite
+  steps:
+    - name: Package chart
+      id: package
+      shell: bash
+      env:
+        CHART_PATH: ${{ inputs.path }}
+        DESTINATION: ${{ inputs.destination }}
+      run: $GITHUB_ACTION_PATH/scripts/package-chart.sh

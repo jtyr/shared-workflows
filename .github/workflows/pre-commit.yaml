@@ -2,6 +2,34 @@ name: Pre-commit
 
 on:
   workflow_call:
+    inputs:
+      installBats:
+        description: Whether to install Bats.
+        type: boolean
+        default: false
+      installGo:
+        description: Whether to install Go.
+        type: boolean
+        default: false
+      installHelm:
+        description: Whether to install Helm and its unittest plugin.
+        type: boolean
+        default: false
+      installHelmDocs:
+        description: Whether to install helm-docs.
+        type: boolean
+        default: false
+      installKubeconform:
+        description: Whether to install Kubeconform.
+        type: boolean
+        default: false
+      installShellcheck:
+        description: Whether to install ShellCheck.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   run:
@@ -9,11 +37,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Run pre-commit
-        uses: pre-commit/action@v3.0.1
+      # Untracked in the repository so pre-commit ignores it
+      - name: Checkout shared actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          extra_args: --from-ref origin/main --to-ref HEAD
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared-workflows
+
+      - name: Setup tools
+        uses: ./.shared-workflows/.github/actions/setup-tools
+        with:
+          installBats: ${{ inputs.installBats }}
+          installGo: ${{ inputs.installGo }}
+          installHelm: ${{ inputs.installHelm }}
+          installHelmDocs: ${{ inputs.installHelmDocs }}
+          installKubeconform: ${{ inputs.installKubeconform }}
+          installShellcheck: ${{ inputs.installShellcheck }}
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.x
+
+      - name: Run pre-commit
+        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+        env:
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+        with:
+          extra_args: --from-ref origin/${{ github.base_ref }} --to-ref HEAD

@@ -1,0 +1,65 @@
+name: Helm build
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Directory with the Helm chart.
+        type: string
+        required: true
+      artifactName:
+        description: Name of the artifact, `helm-<chart name>` by default.
+        type: string
+        default: ""
+    outputs:
+      artifactName:
+        description: Name of the artifact with the chart package.
+        value: ${{ jobs.build.outputs.artifactName }}
+      name:
+        description: Name of the chart.
+        value: ${{ jobs.build.outputs.name }}
+      version:
+        description: Version of the chart.
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      artifactName: ${{ inputs.artifactName || format('helm-{0}', steps.package.outputs.name) }}
+      name: ${{ steps.package.outputs.name }}
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout shared actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared-workflows
+
+      - name: Setup tools
+        uses: ./.shared-workflows/.github/actions/setup-tools
+        with:
+          installHelm: true
+
+      - name: Package chart
+        id: package
+        uses: ./.shared-workflows/.github/actions/package-chart
+        with:
+          path: ${{ inputs.path }}
+          destination: ${{ runner.temp }}/package
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifactName || format('helm-{0}', steps.package.outputs.name) }}
+          path: ${{ steps.package.outputs.package }}
+          if-no-files-found: error
+          retention-days: 7
