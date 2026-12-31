@@ -1,0 +1,56 @@
+name: Helm functional tests
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Directory with the Helm chart.
+        type: string
+        required: true
+      suite:
+        description: >-
+          Suite to run even if it's ignored. All suites which are not ignored are
+          run by default.
+        type: string
+        default: ""
+      image:
+        description: Docker image used instead of the default `helm-functest` image.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest/helm-functest
+  HELM_FUNCTEST_VERSION: 0.1.0
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The repository must have the same path in the container because K3d
+      # passes the paths to the Docker daemon of the host
+      - name: Run tests
+        env:
+          CHART: ${{ inputs.path }}
+          IMAGE: ${{ inputs.image || format('ghcr.io/jtyr/docker/helm-functest/helm-functest:{0}', env.HELM_FUNCTEST_VERSION) }}
+          SUITE: ${{ inputs.suite }}
+        run: |
+          args=(--auto)
+
+          if [[ -n $SUITE ]]; then
+              args+=(--suite "$SUITE")
+          fi
+
+          docker run --rm --network host \
+              --user "$(id --user):$(stat --format %g /var/run/docker.sock)" \
+              --volume /var/run/docker.sock:/var/run/docker.sock \
+              --volume "$PWD:$PWD" \
+              --workdir "$PWD" \
+              --env GITHUB_ACTIONS \
+              "$IMAGE" "${args[@]}" "$CHART"

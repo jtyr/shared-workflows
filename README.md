@@ -27,6 +27,7 @@ files.
 | `docker-publish.yaml`       | Publish and sign an image from an artifact.       |
 | `docker-build-publish.yaml` | Build, scan and publish an image.                 |
 | `helm-build.yaml`           | Lint and package a chart, save it as an artifact. |
+| `helm-functest.yaml`        | Run functional tests of a chart in K3d clusters.  |
 | `helm-publish.yaml`         | Publish and sign a chart from an artifact.        |
 | `helm-build-publish.yaml`   | Build and publish a chart.                        |
 
@@ -82,6 +83,19 @@ jobs:
     uses: jtyr/shared-workflows/.github/workflows/helm-build-publish.yaml@<sha> # <version>
     with:
       path: ${{ matrix.chart.path }}
+```
+
+### Test charts
+
+The `helm-functest.yaml` workflow runs the tests from the `tests/functest`
+directory of the chart by
+[`helm-functest`](https://github.com/jtyr/helm-functest). Charts without tests
+are skipped:
+
+```yaml
+uses: jtyr/shared-workflows/.github/workflows/helm-functest.yaml@<sha> # <version>
+with:
+  path: charts/mychart
 ```
 
 ### Release images
