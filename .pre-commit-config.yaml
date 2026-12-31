@@ -24,7 +24,6 @@ repos:
 
       - id: check-yaml
         name: Check YAML files
-        exclude: /templates/
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
@@ -33,7 +32,6 @@ repos:
         name: Lint YAML files
         args:
           - --strict
-        exclude: /templates/
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
     rev: v0.50.1
@@ -72,6 +70,16 @@ repos:
         args:
           - --pattern=../tests/{name}.bats
         exclude: ^\.github/(actions/common\.sh|tests/)
+
+  - repo: local
+    hooks:
+      # The hook above runs only the tests of the changed scripts
+      - id: bats-all
+        name: Run all Bats tests if tests or shared files change
+        entry: bats --recursive .github/actions
+        language: system
+        files: ^\.github/(actions/common\.sh|actions/[^/]+/tests/|tests/)
+        pass_filenames: false
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0

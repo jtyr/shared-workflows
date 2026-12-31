@@ -1,5 +1,0 @@
-apiVersion: v2
-name: example
-description: Chart used to test the Helm workflows.
-type: application
-version: 0.1.0

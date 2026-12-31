@@ -18,15 +18,6 @@ function setup() {
         --directory "$BATS_TEST_TMPDIR/release" kubeconform
     DIGEST="sha256:$(sha256sum "$ARCHIVE" | cut --delimiter ' ' --fields 1)"
     export DIGEST
-
-    mock uname <<< 'echo x86_64'
-    mock gh <<'MOCK'
-if [[ $1 == 'api' ]]; then
-    echo "{\"assets\": [{\"name\": \"$(basename "$ARCHIVE")\", \"digest\": \"$DIGEST\"}]}"
-else
-    cp "$ARCHIVE" "${@: -1}"
-fi
-MOCK
 }
 
 @test 'fails with an unknown tool' {

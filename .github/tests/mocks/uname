@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+# Mocked uname returning always the same architecture
+
+echo 'x86_64'

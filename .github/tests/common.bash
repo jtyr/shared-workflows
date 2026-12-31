@@ -1,16 +1,8 @@
 # shellcheck shell=bash
 
-# Create a directory for mocked commands and prepend it to PATH.
+# Use the shared mocked commands instead of the real ones.
 function setup_mocks() {
-    MOCKS_DIR="$BATS_TEST_TMPDIR/mocks"
-    mkdir --parents "$MOCKS_DIR"
-    PATH="$MOCKS_DIR:$PATH"
-}
-
-# Create a mocked command from the script body on STDIN.
-function mock() {
-    { echo '#!/usr/bin/env bash'; cat; } > "$MOCKS_DIR/$1"
-    chmod +x "$MOCKS_DIR/$1"
+    PATH="$(dirname "${BASH_SOURCE[0]}")/mocks:$PATH"
 }
 
 # Print an output written by the tested script.

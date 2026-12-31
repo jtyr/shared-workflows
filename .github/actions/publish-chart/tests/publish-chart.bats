@@ -14,17 +14,6 @@ function setup() {
     export DIGEST
     unset GITHUB_ACTIONS
     setup_mocks
-    mock helm <<'MOCK'
-if [[ $1 == 'push' ]]; then
-    echo "$3" > "$PUSHED"
-    printf 'Pushed: x\nDigest: %s\n' "$DIGEST"
-elif [[ $3 == oci://* && -n $REMOTE_ERROR ]]; then
-    echo "Error: $REMOTE_ERROR" >&2
-    exit 1
-else
-    printf 'name: foo\nversion: 0.1.0\n'
-fi
-MOCK
 
     mkdir "$DIRECTORY"
     touch "$DIRECTORY/foo-0.1.0.tgz"

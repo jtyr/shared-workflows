@@ -22,6 +22,10 @@ jobs:
     with:
       installBats: true
       installGo: true
+      installHelm: true
+      installHelmDocs: true
+      installKubeconform: true
+      installShellcheck: true
 
   prTitle:
     name: PR title
@@ -33,61 +37,3 @@ jobs:
         uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
           GITHUB_TOKEN: ${{ github.token }}
-
-  setupTools:
-    name: Setup tools
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup all tools
-        uses: ./.github/actions/setup-tools
-        with:
-          installBats: true
-          installGo: true
-          installHelm: true
-          installHelmDocs: true
-          installKubeconform: true
-          installShellcheck: true
-
-      - name: Run all Bats tests
-        run: bats --recursive .github/actions
-
-      - name: Check tools
-        run: |
-          go version
-          helm unittest --help > /dev/null
-          helm-docs --version
-          kubeconform -v
-          shellcheck --version
-
-  detectChanges:
-    name: Detect changes
-    runs-on: ubuntu-latest
-    outputs:
-      charts: ${{ steps.detect.outputs.changed }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Detect changes
-        id: detect
-        uses: ./.github/actions/detect-changes
-        with:
-          path: .github/tests/fixtures/charts
-          marker: Chart.yaml
-          versionFile: Chart.yaml
-          all: true
-
-  helmBuild:
-    name: Helm build
-    needs: detectChanges
-    strategy:
-      matrix:
-        chart: ${{ fromJSON(needs.detectChanges.outputs.charts) }}
-    uses: ./.github/workflows/helm-build.yaml
-    with:
-      path: ${{ matrix.chart.path }}

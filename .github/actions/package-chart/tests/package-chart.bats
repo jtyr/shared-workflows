@@ -13,9 +13,6 @@ function setup() {
     export DESTINATION="$BATS_TEST_TMPDIR/package"
     unset GITHUB_ACTIONS
     setup_mocks
-    mock helm <<'MOCK'
-echo "$1 $2" >> "$HELM_LOG"
-MOCK
 
     mkdir "$CHART_PATH"
     printf 'name: foo\nversion: 0.1.0\n' > "$CHART_PATH/Chart.yaml"
