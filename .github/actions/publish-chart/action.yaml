@@ -10,7 +10,8 @@ inputs:
   repository:
     description: >-
       Registry and repository without the chart name (e.g.
-      `ghcr.io/jtyr/helm/helm-charts`).
+      `ghcr.io/jtyr/helm/helm-charts`). The chart name is not added if the
+      repository already ends with it.
     required: true
 
 outputs:

@@ -32,8 +32,10 @@ files.
 | `helm-build-publish.yaml`   | Build and publish a chart.                        |
 
 Charts are published as `ghcr.io/<owner>/helm/<repository>/<chart>` and images
-as `ghcr.io/<owner>/docker/<repository>/<image>`. Publishing fails if the
-version already exists.
+as `ghcr.io/<owner>/docker/<repository>/<image>`. The last part is left out if
+the chart or image has the same name as the repository (e.g.
+`ghcr.io/<owner>/docker/<repository>`). Publishing fails if the version already
+exists.
 
 ### Release charts
 

@@ -29,6 +29,19 @@ function require_env() {
     done
 }
 
+# Print the full name of the package. The name is not repeated if the repository
+# already ends with it. OCI repository names must be lowercase.
+function package_name() {
+    local repository=${1,,}
+    local name=$2
+
+    if [[ ${repository##*/} == "$name" ]]; then
+        echo "$repository"
+    else
+        echo "$repository/$name"
+    fi
+}
+
 # Write an output of the GitHub Action.
 function set_output() {
     echo "$1=$2" >> "${GITHUB_OUTPUT:-/dev/stdout}"
