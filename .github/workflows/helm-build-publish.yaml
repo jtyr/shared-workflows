@@ -1,0 +1,65 @@
+name: Helm build and publish
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Directory with the Helm chart.
+        type: string
+        required: true
+      registry:
+        description: Registry where the chart is published.
+        type: string
+        default: ghcr.io
+      repository:
+        description: >-
+          Repository in the registry without the chart name,
+          `<owner>/helm/<repository name>` by default.
+        type: string
+        default: ""
+      sign:
+        description: >-
+          Whether to sign the chart by Cosign. The signature is recorded in a
+          public log, including the name of the GitHub repository.
+        type: boolean
+        default: true
+      provenance:
+        description: Whether to attest how the chart was built.
+        type: boolean
+        default: true
+    outputs:
+      name:
+        description: Full name of the published chart without the version.
+        value: ${{ jobs.publish.outputs.name }}
+      version:
+        description: Version of the published chart.
+        value: ${{ jobs.publish.outputs.version }}
+      digest:
+        description: Digest of the published chart.
+        value: ${{ jobs.publish.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/helm-build.yaml
+    with:
+      path: ${{ inputs.path }}
+
+  publish:
+    name: Publish
+    needs: build
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    uses: ./.github/workflows/helm-publish.yaml
+    with:
+      artifactName: ${{ needs.build.outputs.artifactName }}
+      registry: ${{ inputs.registry }}
+      repository: ${{ inputs.repository }}
+      sign: ${{ inputs.sign }}
+      provenance: ${{ inputs.provenance }}

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+# Mocked Helm:
+#   HELM_LOG      file to which all calls are logged
+#   PUSHED        file to which the target of the push is written
+#   DIGEST        digest returned by the push
+#   REMOTE_ERROR  error returned when reading a chart from a registry
+
+if [[ -n ${HELM_LOG:-} ]]; then
+    echo "$*" >> "$HELM_LOG"
+fi
+
+if [[ $1 == 'push' ]]; then
+    echo "$3" > "$PUSHED"
+    printf 'Pushed: x\nDigest: %s\n' "$DIGEST"
+elif [[ $1 == 'show' && $3 == oci://* && -n ${REMOTE_ERROR:-} ]]; then
+    echo "Error: $REMOTE_ERROR" >&2
+    exit 1
+elif [[ $1 == 'show' ]]; then
+    printf 'name: foo\nversion: 0.1.0\n'
+fi

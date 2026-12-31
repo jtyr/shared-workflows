@@ -1,0 +1,76 @@
+name: Setup tools
+description: Install tools needed by the workflows and the pre-commit hooks.
+
+inputs:
+  installBats:
+    description: Whether to install Bats.
+    default: "false"
+  installGo:
+    description: Whether to install Go.
+    default: "false"
+  installHelm:
+    description: Whether to install Helm and its unittest plugin.
+    default: "false"
+  installHelmDocs:
+    description: Whether to install helm-docs.
+    default: "false"
+  installKubeconform:
+    description: Whether to install Kubeconform.
+    default: "false"
+  installShellcheck:
+    description: Whether to install ShellCheck.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Go
+      if: inputs.installGo == 'true'
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: stable
+
+    - name: Install Bats
+      if: inputs.installBats == 'true'
+      shell: bash
+      env:
+        # renovate: datasource=github-releases depName=bats-core/bats-core
+        BATS_VERSION: v1.14.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh bats
+
+    - name: Install Helm
+      if: inputs.installHelm == 'true'
+      shell: bash
+      env:
+        # renovate: datasource=github-releases depName=helm/helm
+        HELM_VERSION: v4.3.3
+        # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
+        HELM_UNITTEST_VERSION: v1.3.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh helm
+
+    - name: Install helm-docs
+      if: inputs.installHelmDocs == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=norwoodj/helm-docs
+        HELM_DOCS_VERSION: v1.16.1
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh helm-docs
+
+    - name: Install Kubeconform
+      if: inputs.installKubeconform == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=yannh/kubeconform
+        KUBECONFORM_VERSION: v0.8.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh kubeconform
+
+    - name: Install ShellCheck
+      if: inputs.installShellcheck == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=koalaman/shellcheck
+        SHELLCHECK_VERSION: v0.12.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh shellcheck

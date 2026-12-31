@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+# Mocked GitHub CLI serving a release with a single file:
+#   ARCHIVE  file served as the release asset
+#   DIGEST   digest of the asset returned by the API
+
+if [[ $1 == 'api' ]]; then
+    echo "{\"assets\": [{\"name\": \"$(basename "$ARCHIVE")\", \"digest\": \"$DIGEST\"}]}"
+else
+    cp "$ARCHIVE" "${@: -1}"
+fi

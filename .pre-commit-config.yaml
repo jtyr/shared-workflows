@@ -1,25 +1,90 @@
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-json
-      - id: check-yaml
-        exclude: templates/
       - id: end-of-file-fixer
+        name: Fix end of files
+
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        args:
+          - --markdown-linebreak-ext=md
+
       - id: mixed-line-ending
+        name: Check mixed line endings
         args:
           - --fix=lf
-      - id: trailing-whitespace
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
-    hooks:
-      - id: markdownlint
-        name: Markdownlint
+      - id: check-json
+        name: Check JSON files
+
+      - id: check-yaml
+        name: Check YAML files
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
       - id: yamllint
+        name: Lint YAML files
         args:
           - --strict
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+    hooks:
+      - id: markdownlint
+        name: Lint Markdown files
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        name: Lint shell scripts
+        args:
+          - --external-sources
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+        name: Validate GitHub Workflows
+
+      - id: check-github-actions
+        name: Validate GitHub Actions
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: Lint GitHub Workflows
+
+  - repo: https://github.com/jtyr/pre-commit-hooks
+    rev: v1.9.0
+    hooks:
+      - id: bats
+        name: Run Bats tests
+        args:
+          - --pattern=../tests/{name}.bats
+        exclude: ^\.github/(actions/common\.sh|tests/)
+
+  - repo: local
+    hooks:
+      # The hook above runs only the tests of the changed scripts
+      - id: bats-all
+        name: Run all Bats tests if tests or shared files change
+        entry: bats --recursive .github/actions
+        language: system
+        files: ^\.github/(actions/common\.sh|actions/[^/]+/tests/|tests/)
+        pass_filenames: false
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        name: Check Conventional Commits message
+        stages:
+          - commit-msg

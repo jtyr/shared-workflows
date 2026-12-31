@@ -1,0 +1,57 @@
+name: Detect changes
+description: >-
+  Detect which items (directories with a marker file, e.g. Helm charts or
+  Docker images) have changed. Requires a checkout with the full history.
+
+inputs:
+  path:
+    description: Directory that contains the item directories.
+    default: .
+  marker:
+    description: File that identifies a directory as an item.
+    required: true
+  versionFile:
+    description: >-
+      File with the version of the item. The `version` key is used if it is a
+      YAML file, otherwise the whole content.
+    default: .version
+  related:
+    description: >-
+      Items to test when another item changes, one `<name>: <directory>` per
+      line. These directories are never listed as released.
+    default: ""
+  all:
+    description: List all items as changed.
+    default: "false"
+
+outputs:
+  changed:
+    description: >-
+      JSON list of items (`name`, `path` and `version`) with any changed file.
+    value: ${{ steps.detect.outputs.changed }}
+  released:
+    description: JSON list of items whose version has changed.
+    value: ${{ steps.detect.outputs.released }}
+  hasChanged:
+    description: Whether there is any changed item.
+    value: ${{ steps.detect.outputs.hasChanged }}
+  hasReleased:
+    description: Whether there is any released item.
+    value: ${{ steps.detect.outputs.hasReleased }}
+
+runs:
+  using: composite
+  steps:
+    - name: Detect changes
+      id: detect
+      shell: bash
+      env:
+        ALL: ${{ inputs.all }}
+        BASE_REF: ${{ github.base_ref }}
+        BEFORE: ${{ github.event.before }}
+        ITEMS_PATH: ${{ inputs.path }}
+        MARKER: ${{ inputs.marker }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        RELATED: ${{ inputs.related }}
+        VERSION_FILE: ${{ inputs.versionFile }}
+      run: $GITHUB_ACTION_PATH/scripts/detect-changes.sh

@@ -1,0 +1,36 @@
+name: Publish chart
+description: >-
+  Push a Helm chart package into an OCI registry. Fails if the version already
+  exists. Requires Helm logged in to the registry.
+
+inputs:
+  directory:
+    description: Directory with a single Helm chart package.
+    required: true
+  repository:
+    description: >-
+      Registry and repository without the chart name (e.g.
+      `ghcr.io/jtyr/helm/helm-charts`).
+    required: true
+
+outputs:
+  name:
+    description: Full name of the published chart without the version.
+    value: ${{ steps.publish.outputs.name }}
+  version:
+    description: Version of the published chart.
+    value: ${{ steps.publish.outputs.version }}
+  digest:
+    description: Digest of the published chart.
+    value: ${{ steps.publish.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Publish chart
+      id: publish
+      shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        REPOSITORY: ${{ inputs.repository }}
+      run: $GITHUB_ACTION_PATH/scripts/publish-chart.sh
