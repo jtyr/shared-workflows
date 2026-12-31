@@ -52,5 +52,6 @@ jobs:
               --volume /var/run/docker.sock:/var/run/docker.sock \
               --volume "$PWD:$PWD" \
               --workdir "$PWD" \
+              --env CI \
               --env GITHUB_ACTIONS \
               "$IMAGE" "${args[@]}" "$CHART"
