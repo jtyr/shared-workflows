@@ -81,6 +81,13 @@ repos:
         files: ^\.github/(actions/common\.sh|actions/[^/]+/tests/|tests/)
         pass_filenames: false
 
+      - id: bats-docs
+        name: Check documentation of workflows and actions
+        entry: bats .github/tests/docs.bats
+        language: system
+        files: ^(\.github/(workflows/|actions/.*\.(yaml|md)$|tests/docs\.bats)|docs/|README\.md)
+        pass_filenames: false
+
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
     hooks:
