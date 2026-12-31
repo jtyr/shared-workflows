@@ -17,6 +17,12 @@ on:
           `<owner>/docker/<repository name>` by default.
         type: string
         default: ""
+      floatingTags:
+        description: >-
+          Whether to move also the `latest`, `<major>` and `<major>.<minor>`
+          tags. Ignored for pre-releases.
+        type: boolean
+        default: false
       sign:
         description: >-
           Whether to sign the image by Cosign. The signature is recorded in a
@@ -118,6 +124,7 @@ jobs:
         with:
           archive: ${{ runner.temp }}/image/image.tar
           repository: ${{ inputs.registry }}/${{ inputs.repository || format('{0}/docker/{1}', github.repository_owner, github.event.repository.name) }}
+          floatingTags: ${{ inputs.floatingTags }}
 
       - name: Sign image
         if: inputs.sign

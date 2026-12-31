@@ -66,3 +66,15 @@ function get_index() {
     [[ $(jq --raw-output '.annotations["org.opencontainers.image.title"]' <<< "$descriptor") == 'foo' ]]
     [[ $(jq --raw-output '.annotations["org.opencontainers.image.ref.name"]' <<< "$descriptor") == '0.1.0' ]]
 }
+
+@test 'uses only descriptive labels as annotations' {
+    LABELS='{"org.opencontainers.image.description": "Příklad", "org.opencontainers.image.ref.name": "x", "foo": "bar"}' \
+        create_archive "$DIRECTORY/arm64.tar" arm64 attestation
+
+    run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(get_index | jq --compact-output '.annotations') == \
+        '{"org.opencontainers.image.description":"Příklad"}' ]]
+    [[ $(jq '.manifests[0].size' "$BATS_TEST_TMPDIR/result/index.json") -eq $(get_index | wc --bytes) ]]
+}

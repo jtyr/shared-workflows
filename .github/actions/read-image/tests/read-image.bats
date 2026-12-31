@@ -8,7 +8,7 @@ function setup() {
     export GITHUB_OUTPUT="$BATS_TEST_TMPDIR/output"
     export IMAGE_PATH="$BATS_TEST_TMPDIR/foo"
     export PLATFORMS='linux/amd64,linux/arm64'
-    unset GITHUB_ACTIONS
+    unset GITHUB_ACTIONS IMAGE_VERSION
 
     mkdir "$IMAGE_PATH"
     echo 'FROM scratch' > "$IMAGE_PATH/Dockerfile"
@@ -50,6 +50,18 @@ function setup() {
 
     [[ $status -eq 1 ]]
     [[ $output == *'No .version file'* ]]
+}
+
+@test 'prefers the version from the variable' {
+    IMAGE_VERSION='2.0.0' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(get_output version) == '2.0.0' ]]
+
+    rm "$IMAGE_PATH/.version"
+    IMAGE_VERSION='2.0.0' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
 }
 
 @test 'fails with an invalid version' {

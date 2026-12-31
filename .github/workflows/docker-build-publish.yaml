@@ -9,6 +9,10 @@ on:
           the `.platforms` file.
         type: string
         required: true
+      version:
+        description: Version of the image. Used instead of the `.version` file.
+        type: string
+        default: ""
       platforms:
         description: >-
           Platforms separated by a comma. Used if there is no `.platforms` file.
@@ -24,6 +28,12 @@ on:
           `<owner>/docker/<repository name>` by default.
         type: string
         default: ""
+      floatingTags:
+        description: >-
+          Whether to move also the `latest`, `<major>` and `<major>.<minor>`
+          tags. Ignored for pre-releases.
+        type: boolean
+        default: false
       sign:
         description: >-
           Whether to sign the image by Cosign. The signature is recorded in a
@@ -72,6 +82,7 @@ jobs:
     uses: ./.github/workflows/docker-build.yaml
     with:
       path: ${{ inputs.path }}
+      version: ${{ inputs.version }}
       platforms: ${{ inputs.platforms }}
       sbom: ${{ inputs.sbom }}
       scanSeverity: ${{ inputs.scanSeverity }}
@@ -91,6 +102,7 @@ jobs:
       artifactName: ${{ needs.build.outputs.artifactName }}
       registry: ${{ inputs.registry }}
       repository: ${{ inputs.repository }}
+      floatingTags: ${{ inputs.floatingTags }}
       sign: ${{ inputs.sign }}
       provenance: ${{ inputs.provenance }}
       # Already scanned by the build

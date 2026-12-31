@@ -23,7 +23,8 @@ function write_blob() {
 }
 
 # Create an OCI archive with an image for the architecture. The image is wrapped
-# into an index together with an attestation if the third argument is set.
+# into an index together with an attestation if the third argument is set. The
+# LABELS variable can contain JSON with the labels of the image.
 function create_archive() {
     local archive=$1
     local arch=$2
@@ -33,7 +34,7 @@ function create_archive() {
     local index_type='application/vnd.oci.image.index.v1+json'
 
     layout=$(mktemp --directory --tmpdir="$BATS_TEST_TMPDIR")
-    config=$(write_blob "$layout" "{\"os\": \"linux\", \"architecture\": \"$arch\"}")
+    config=$(write_blob "$layout" "{\"os\": \"linux\", \"architecture\": \"$arch\", \"config\": {\"Labels\": ${LABELS:-null}}}")
     manifest=$(write_blob "$layout" "{\"config\": {\"digest\": \"$config\"}}")
     digest=$manifest
 

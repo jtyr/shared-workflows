@@ -9,6 +9,10 @@ on:
           the `.platforms` file.
         type: string
         required: true
+      version:
+        description: Version of the image. Used instead of the `.version` file.
+        type: string
+        default: ""
       platforms:
         description: >-
           Platforms separated by a comma. Used if there is no `.platforms` file.
@@ -72,6 +76,7 @@ jobs:
         uses: ./.shared-workflows/.github/actions/read-image
         with:
           path: ${{ inputs.path }}
+          version: ${{ inputs.version }}
           platforms: ${{ inputs.platforms }}
 
   build:
