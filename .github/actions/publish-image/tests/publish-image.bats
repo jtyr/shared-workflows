@@ -11,7 +11,8 @@ function setup() {
     export ARCHIVE="$BATS_TEST_TMPDIR/foo.tar"
     export REPOSITORY='ghcr.io/Foo/docker/bar'
     export REMOTE_ERROR='MANIFEST_UNKNOWN: manifest unknown'
-    unset GITHUB_ACTIONS FLOATING_TAGS
+    export RETRY_DELAY=0
+    unset GITHUB_ACTIONS FLOATING_TAGS UNAVAILABLE
     setup_mocks
 
     mkdir "$BATS_TEST_TMPDIR/archives"
@@ -47,7 +48,7 @@ function assemble() {
     [[ $status -eq 0 ]]
     [[ $(< "$PUSHED") == 'ghcr.io/bar/docker/foo:0.1.0' ]]
     [[ $(get_output name) == 'ghcr.io/bar/docker/foo' ]]
-    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == 'ghcr.io/bar/docker/foo:0.1.0' ]]
+    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == "ghcr.io/bar/docker/foo@$REMOTE_DIGEST" ]]
 }
 
 @test 'moves the floating tags if requested' {
@@ -57,7 +58,7 @@ function assemble() {
 
     [[ $status -eq 0 ]]
     [[ $(cut --delimiter ' ' --fields 2 "$TAGGED" | xargs) == 'latest 1 1.2' ]]
-    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == 'ghcr.io/foo/docker/bar/foo:1.2.3' ]]
+    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == "ghcr.io/foo/docker/bar/foo@$REMOTE_DIGEST" ]]
 }
 
 @test 'does not move the floating tags for a pre-release' {
@@ -77,8 +78,37 @@ function assemble() {
     [[ -e $PUSHED ]]
 }
 
+@test 'waits until the pushed image is available' {
+    export UNAVAILABLE="$BATS_TEST_TMPDIR/unavailable"
+    echo 3 > "$UNAVAILABLE"
+
+    run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(< "$UNAVAILABLE") -eq 0 ]]
+}
+
+@test 'fails if the pushed image does not become available' {
+    export UNAVAILABLE="$BATS_TEST_TMPDIR/unavailable"
+    echo 100 > "$UNAVAILABLE"
+
+    run "$SCRIPT"
+
+    [[ $status -eq 1 ]]
+    [[ $output == *'is not available'* ]]
+}
+
+@test 'continues if the same image is already published' {
+    REMOTE_ERROR='' FLOATING_TAGS='true' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ ! -e $PUSHED ]]
+    [[ -e $TAGGED ]]
+    [[ $(get_output digest) == "$REMOTE_DIGEST" ]]
+}
+
 @test 'fails if the version exists' {
-    REMOTE_ERROR='' run "$SCRIPT"
+    REMOTE_DIGEST='sha256:foo' REMOTE_ERROR='' run "$SCRIPT"
 
     [[ $status -eq 1 ]]
     [[ $output == *'already exists'* ]]
