@@ -22,8 +22,8 @@ permissions:
   contents: read
 
 env:
-  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest/helm-functest
-  HELM_FUNCTEST_VERSION: 0.1.0
+  # renovate: datasource=docker depName=ghcr.io/jtyr/docker/helm-functest
+  HELM_FUNCTEST_VERSION: 0.1.1
 
 jobs:
   test:
@@ -38,7 +38,7 @@ jobs:
       - name: Run tests
         env:
           CHART: ${{ inputs.path }}
-          IMAGE: ${{ inputs.image || format('ghcr.io/jtyr/docker/helm-functest/helm-functest:{0}', env.HELM_FUNCTEST_VERSION) }}
+          IMAGE: ${{ inputs.image || format('ghcr.io/jtyr/docker/helm-functest:{0}', env.HELM_FUNCTEST_VERSION) }}
           SUITE: ${{ inputs.suite }}
         run: |
           args=(--auto)
