@@ -1,6 +1,7 @@
 name: Publish image
 description: >-
-  Push an OCI archive into a registry. Fails if the version already exists.
+  Push an OCI archive into a registry. Fails if the version
+  already exists with a different image.
   Requires Crane and being logged in to the registry.
 
 inputs:

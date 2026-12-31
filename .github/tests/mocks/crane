@@ -5,13 +5,19 @@
 #   TAGGED         file to which the added tags are written
 #   REMOTE_ERROR   error returned when reading an image that wasn't pushed yet
 #   REMOTE_DIGEST  digest of the image in the registry
+#   UNAVAILABLE    file with the number of reads which fail after the push
 
 if [[ $1 == 'push' ]]; then
     echo "$3" > "$PUSHED"
+    echo "${3%:*}@$REMOTE_DIGEST"
 elif [[ $1 == 'tag' ]]; then
     echo "$2 $3" >> "$TAGGED"
 elif [[ -n ${REMOTE_ERROR:-} && ! -e $PUSHED ]]; then
     echo "Error: $REMOTE_ERROR" >&2
+    exit 1
+elif [[ -s ${UNAVAILABLE:-} && $(< "$UNAVAILABLE") -gt 0 ]]; then
+    echo $(($(< "$UNAVAILABLE") - 1)) > "$UNAVAILABLE"
+    echo 'Error: MANIFEST_UNKNOWN: manifest unknown' >&2
     exit 1
 else
     echo "$REMOTE_DIGEST"
