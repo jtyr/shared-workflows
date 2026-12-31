@@ -107,6 +107,15 @@ image:
 The supported platforms are `linux/amd64` and `linux/arm64`. Images are built for
 both of them by default, each on a native runner. The images contain an SBOM.
 
+The labels `org.opencontainers.image.description` and
+`org.opencontainers.image.licenses` from the `Dockerfile` are shown on the page
+of the package.
+
+A repository with a single image can have the `Dockerfile` in its root
+(`path: .`). Use the `version` input if the version comes from a Git tag instead
+of the `.version` file, and the `floatingTags` input to move also the `latest`,
+`<major>` and `<major>.<minor>` tags.
+
 The images are scanned by Trivy. The findings are listed in the summary of the
 workflow run and don't block the release by default:
 

@@ -22,17 +22,23 @@ function main() {
 
     if [[ ! -f $IMAGE_PATH/Dockerfile ]]; then
         fail "No Dockerfile found in $IMAGE_PATH."
-    elif [[ ! -f $IMAGE_PATH/.version ]]; then
-        fail "No .version file found in $IMAGE_PATH."
     fi
 
     name=$(basename "$(realpath "$IMAGE_PATH")")
-    version=$(< "$IMAGE_PATH/.version")
+    version=${IMAGE_VERSION:-}
+
+    if [[ -z $version ]]; then
+        if [[ ! -f $IMAGE_PATH/.version ]]; then
+            fail "No .version file found in $IMAGE_PATH."
+        fi
+
+        version=$(< "$IMAGE_PATH/.version")
+    fi
 
     if [[ ! $name =~ ^[a-z0-9]+([._-]+[a-z0-9]+)*$ ]]; then
         fail "Directory name $name is not a valid image name."
     elif [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-        fail "Version '$version' in $IMAGE_PATH/.version is not valid."
+        fail "Version '$version' of $name is not valid."
     fi
 
     platforms=${PLATFORMS:-}

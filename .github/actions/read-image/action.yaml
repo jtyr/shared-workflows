@@ -7,6 +7,9 @@ inputs:
       Directory with the `Dockerfile`, the `.version` file and optionally the
       `.platforms` file (one platform per line).
     required: true
+  version:
+    description: Version of the image. Used instead of the `.version` file.
+    default: ""
   platforms:
     description: >-
       Platforms separated by a space or a comma. Used if there is no
@@ -33,5 +36,6 @@ runs:
       shell: bash
       env:
         IMAGE_PATH: ${{ inputs.path }}
+        IMAGE_VERSION: ${{ inputs.version }}
         PLATFORMS: ${{ inputs.platforms }}
       run: $GITHUB_ACTION_PATH/scripts/read-image.sh

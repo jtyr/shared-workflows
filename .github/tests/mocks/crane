@@ -2,11 +2,14 @@
 
 # Mocked Crane:
 #   PUSHED         file to which the target of the push is written
+#   TAGGED         file to which the added tags are written
 #   REMOTE_ERROR   error returned when reading an image that wasn't pushed yet
 #   REMOTE_DIGEST  digest of the image in the registry
 
 if [[ $1 == 'push' ]]; then
     echo "$3" > "$PUSHED"
+elif [[ $1 == 'tag' ]]; then
+    echo "$2 $3" >> "$TAGGED"
 elif [[ -n ${REMOTE_ERROR:-} && ! -e $PUSHED ]]; then
     echo "Error: $REMOTE_ERROR" >&2
     exit 1

@@ -7,17 +7,23 @@ function setup() {
 
     export GITHUB_OUTPUT="$BATS_TEST_TMPDIR/output"
     export PUSHED="$BATS_TEST_TMPDIR/pushed"
+    export TAGGED="$BATS_TEST_TMPDIR/tagged"
     export ARCHIVE="$BATS_TEST_TMPDIR/foo.tar"
     export REPOSITORY='ghcr.io/Foo/docker/bar'
     export REMOTE_ERROR='MANIFEST_UNKNOWN: manifest unknown'
-    unset GITHUB_ACTIONS
+    unset GITHUB_ACTIONS FLOATING_TAGS
     setup_mocks
 
     mkdir "$BATS_TEST_TMPDIR/archives"
     create_archive "$BATS_TEST_TMPDIR/archives/arm64.tar" arm64
+    assemble '0.1.0'
+}
+
+# Create the archive with the version.
+function assemble() {
     REMOTE_DIGEST=$(
         GITHUB_OUTPUT=/dev/stdout DIRECTORY="$BATS_TEST_TMPDIR/archives" \
-            DESTINATION="$ARCHIVE" IMAGE_NAME='foo' IMAGE_VERSION='0.1.0' \
+            DESTINATION="$ARCHIVE" IMAGE_NAME='foo' IMAGE_VERSION="$1" \
             "$BATS_TEST_DIRNAME/../../assemble-image/scripts/assemble-image.sh" |
             sed --quiet 's/^digest=//p'
     )
@@ -32,6 +38,27 @@ function setup() {
     [[ $(get_output name) == 'ghcr.io/foo/docker/bar/foo' ]]
     [[ $(get_output version) == '0.1.0' ]]
     [[ $(get_output digest) == "$REMOTE_DIGEST" ]]
+    [[ ! -e $TAGGED ]]
+}
+
+@test 'moves the floating tags if requested' {
+    assemble '1.2.3'
+
+    FLOATING_TAGS='true' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(cut --delimiter ' ' --fields 2 "$TAGGED" | xargs) == 'latest 1 1.2' ]]
+    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == 'ghcr.io/foo/docker/bar/foo:1.2.3' ]]
+}
+
+@test 'does not move the floating tags for a pre-release' {
+    assemble '1.2.3-rc.1'
+
+    FLOATING_TAGS='true' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(< "$PUSHED") == 'ghcr.io/foo/docker/bar/foo:1.2.3-rc.1' ]]
+    [[ ! -e $TAGGED ]]
 }
 
 @test 'publishes the first version of a package' {

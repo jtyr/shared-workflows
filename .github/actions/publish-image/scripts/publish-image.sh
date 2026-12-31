@@ -21,7 +21,7 @@ function check_not_published() {
 }
 
 function main() {
-    local descriptor name version repository digest pushed
+    local descriptor name version repository digest pushed tag
 
     require_env ARCHIVE REPOSITORY
 
@@ -50,6 +50,12 @@ function main() {
 
     if [[ $pushed != "$digest" ]]; then
         fail "Published digest $pushed doesn't match the built digest $digest."
+    fi
+
+    if [[ ${FLOATING_TAGS:-false} == 'true' && $version != *-* ]]; then
+        for tag in latest "${version%%.*}" "${version%.*}"; do
+            crane tag "$repository/$name:$version" "$tag"
+        done
     fi
 
     msg notice "Published $repository/$name:$version"

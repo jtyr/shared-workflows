@@ -1,7 +1,8 @@
 name: Assemble image
 description: >-
   Combine OCI archives built for individual platforms into a single
-  multi-platform OCI archive.
+  multi-platform OCI archive. Labels of the image which describe it (e.g.
+  `org.opencontainers.image.description`) are used as its annotations.
 
 inputs:
   directory:

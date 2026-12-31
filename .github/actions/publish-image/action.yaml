@@ -12,6 +12,11 @@ inputs:
       Registry and repository without the image name (e.g.
       `ghcr.io/jtyr/docker/docker-factory`).
     required: true
+  floatingTags:
+    description: >-
+      Whether to move also the `latest`, `<major>` and `<major>.<minor>` tags.
+      Ignored for pre-releases.
+    default: "false"
 
 outputs:
   name:
@@ -32,5 +37,6 @@ runs:
       shell: bash
       env:
         ARCHIVE: ${{ inputs.archive }}
+        FLOATING_TAGS: ${{ inputs.floatingTags }}
         REPOSITORY: ${{ inputs.repository }}
       run: $GITHUB_ACTION_PATH/scripts/publish-image.sh
