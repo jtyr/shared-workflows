@@ -41,6 +41,15 @@ function assemble() {
     [[ ! -e $TAGGED ]]
 }
 
+@test 'does not repeat the name of the repository' {
+    REPOSITORY='ghcr.io/bar/docker/Foo' FLOATING_TAGS='true' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(< "$PUSHED") == 'ghcr.io/bar/docker/foo:0.1.0' ]]
+    [[ $(get_output name) == 'ghcr.io/bar/docker/foo' ]]
+    [[ $(sort --unique <(cut --delimiter ' ' --fields 1 "$TAGGED")) == 'ghcr.io/bar/docker/foo:0.1.0' ]]
+}
+
 @test 'moves the floating tags if requested' {
     assemble '1.2.3'
 

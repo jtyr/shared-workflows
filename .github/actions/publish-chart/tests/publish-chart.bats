@@ -38,6 +38,14 @@ function setup() {
     [[ $(get_output digest) == "$DIGEST" ]]
 }
 
+@test 'does not repeat the name of the repository' {
+    REPOSITORY='ghcr.io/bar/helm/Foo' run "$SCRIPT"
+
+    [[ $status -eq 0 ]]
+    [[ $(< "$PUSHED") == 'oci://ghcr.io/bar/helm' ]]
+    [[ $(get_output name) == 'ghcr.io/bar/helm/foo' ]]
+}
+
 @test 'publishes the first version of a package' {
     REMOTE_ERROR='denied: requested access to the resource is denied' run "$SCRIPT"
 

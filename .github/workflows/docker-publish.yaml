@@ -14,7 +14,8 @@ on:
       repository:
         description: >-
           Repository in the registry without the image name,
-          `<owner>/docker/<repository name>` by default.
+          `<owner>/docker/<repository name>` by default. The image name is not added
+          if the repository already ends with it.
         type: string
         default: ""
       floatingTags:

@@ -21,7 +21,7 @@ function check_not_published() {
 }
 
 function main() {
-    local descriptor name version repository digest pushed tag
+    local descriptor name version package digest pushed tag
 
     require_env ARCHIVE REPOSITORY
 
@@ -39,14 +39,13 @@ function main() {
         fail "No name or version found in $ARCHIVE."
     fi
 
-    # OCI repository names must be lowercase
     # shellcheck disable=SC2153
-    repository=${REPOSITORY,,}
+    package=$(package_name "$REPOSITORY" "$name")
 
-    check_not_published "$repository/$name:$version"
+    check_not_published "$package:$version"
 
-    crane push "$tmp_dir" "$repository/$name:$version"
-    pushed=$(crane digest "$repository/$name:$version")
+    crane push "$tmp_dir" "$package:$version"
+    pushed=$(crane digest "$package:$version")
 
     if [[ $pushed != "$digest" ]]; then
         fail "Published digest $pushed doesn't match the built digest $digest."
@@ -54,13 +53,13 @@ function main() {
 
     if [[ ${FLOATING_TAGS:-false} == 'true' && $version != *-* ]]; then
         for tag in latest "${version%%.*}" "${version%.*}"; do
-            crane tag "$repository/$name:$version" "$tag"
+            crane tag "$package:$version" "$tag"
         done
     fi
 
-    msg notice "Published $repository/$name:$version"
+    msg notice "Published $package:$version"
 
-    set_output name "$repository/$name"
+    set_output name "$package"
     set_output version "$version"
     set_output digest "$digest"
 }

@@ -22,7 +22,7 @@ function check_not_published() {
 }
 
 function main() {
-    local packages chart name version repository output digest
+    local packages chart name version package output digest
 
     require_env DIRECTORY REPOSITORY
 
@@ -33,22 +33,22 @@ function main() {
         fail "Expected one package in $DIRECTORY, found ${#packages[@]}."
     fi
 
-    # OCI repository names must be lowercase
-    # shellcheck disable=SC2153
-    repository=${REPOSITORY,,}
     chart=$(helm show chart "${packages[0]}")
     name=$(yq '.name' <<< "$chart")
     version=$(yq '.version' <<< "$chart")
+    # shellcheck disable=SC2153
+    package=$(package_name "$REPOSITORY" "$name")
 
-    check_not_published "$repository/$name" "$version"
+    check_not_published "$package" "$version"
 
-    output=$(helm push "${packages[0]}" "oci://$repository" 2>&1) || fail "Push failed: $output"
+    # Helm adds the name of the chart to the target
+    output=$(helm push "${packages[0]}" "oci://${package%/*}" 2>&1) || fail "Push failed: $output"
     echo "$output"
     digest=$(grep --only-matching --extended-regexp 'sha256:[a-f0-9]{64}' <<< "$output" | head --lines 1)
 
-    msg notice "Published $repository/$name:$version"
+    msg notice "Published $package:$version"
 
-    set_output name "$repository/$name"
+    set_output name "$package"
     set_output version "$version"
     set_output digest "$digest"
 }
