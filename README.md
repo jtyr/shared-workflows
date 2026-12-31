@@ -123,6 +123,9 @@ image:
 The supported platforms are `linux/amd64` and `linux/arm64`. Images are built for
 both of them by default, each on a native runner. The images contain an SBOM.
 
+The version is passed to the build as the `VERSION` argument, so it can be used
+in the `Dockerfile` by `ARG VERSION`.
+
 The labels `org.opencontainers.image.description` and
 `org.opencontainers.image.licenses` from the `Dockerfile` are shown on the page
 of the package.
