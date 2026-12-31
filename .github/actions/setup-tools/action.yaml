@@ -5,6 +5,9 @@ inputs:
   installBats:
     description: Whether to install Bats.
     default: "false"
+  installCrane:
+    description: Whether to install Crane.
+    default: "false"
   installGo:
     description: Whether to install Go.
     default: "false"
@@ -19,6 +22,9 @@ inputs:
     default: "false"
   installShellcheck:
     description: Whether to install ShellCheck.
+    default: "false"
+  installTrivy:
+    description: Whether to install Trivy.
     default: "false"
 
 runs:
@@ -37,6 +43,15 @@ runs:
         # renovate: datasource=github-releases depName=bats-core/bats-core
         BATS_VERSION: v1.14.0
       run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh bats
+
+    - name: Install Crane
+      if: inputs.installCrane == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=google/go-containerregistry
+        CRANE_VERSION: v0.22.1
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh crane
 
     - name: Install Helm
       if: inputs.installHelm == 'true'
@@ -74,3 +89,12 @@ runs:
         # renovate: datasource=github-releases depName=koalaman/shellcheck
         SHELLCHECK_VERSION: v0.12.0
       run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh shellcheck
+
+    - name: Install Trivy
+      if: inputs.installTrivy == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=aquasecurity/trivy
+        TRIVY_VERSION: v0.77.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh trivy

@@ -1,0 +1,37 @@
+name: Read image
+description: Read the details of a Docker image from its directory.
+
+inputs:
+  path:
+    description: >-
+      Directory with the `Dockerfile`, the `.version` file and optionally the
+      `.platforms` file (one platform per line).
+    required: true
+  platforms:
+    description: >-
+      Platforms separated by a space or a comma. Used if there is no
+      `.platforms` file.
+    default: linux/amd64,linux/arm64
+
+outputs:
+  name:
+    description: Name of the image (name of the directory).
+    value: ${{ steps.read.outputs.name }}
+  version:
+    description: Version of the image.
+    value: ${{ steps.read.outputs.version }}
+  builds:
+    description: >-
+      JSON list of builds (`platform`, `arch` and `runner`), one per platform.
+    value: ${{ steps.read.outputs.builds }}
+
+runs:
+  using: composite
+  steps:
+    - name: Read image
+      id: read
+      shell: bash
+      env:
+        IMAGE_PATH: ${{ inputs.path }}
+        PLATFORMS: ${{ inputs.platforms }}
+      run: $GITHUB_ACTION_PATH/scripts/read-image.sh

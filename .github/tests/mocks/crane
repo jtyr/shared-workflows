@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+# Mocked Crane:
+#   PUSHED         file to which the target of the push is written
+#   REMOTE_ERROR   error returned when reading an image that wasn't pushed yet
+#   REMOTE_DIGEST  digest of the image in the registry
+
+if [[ $1 == 'push' ]]; then
+    echo "$3" > "$PUSHED"
+elif [[ -n ${REMOTE_ERROR:-} && ! -e $PUSHED ]]; then
+    echo "Error: $REMOTE_ERROR" >&2
+    exit 1
+else
+    echo "$REMOTE_DIGEST"
+fi

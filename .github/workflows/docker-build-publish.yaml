@@ -1,0 +1,97 @@
+name: Docker build and publish
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: >-
+          Directory with the `Dockerfile`, the `.version` file and optionally
+          the `.platforms` file.
+        type: string
+        required: true
+      platforms:
+        description: >-
+          Platforms separated by a comma. Used if there is no `.platforms` file.
+        type: string
+        default: linux/amd64,linux/arm64
+      registry:
+        description: Registry where the image is published.
+        type: string
+        default: ghcr.io
+      repository:
+        description: >-
+          Repository in the registry without the image name,
+          `<owner>/docker/<repository name>` by default.
+        type: string
+        default: ""
+      sign:
+        description: >-
+          Whether to sign the image by Cosign. The signature is recorded in a
+          public log, including the name of the GitHub repository.
+        type: boolean
+        default: true
+      provenance:
+        description: Whether to attest how the image was built.
+        type: boolean
+        default: true
+      sbom:
+        description: Whether to attach an SBOM to the image.
+        type: boolean
+        default: true
+      scanSeverity:
+        description: Severities reported by the scan, separated by a comma.
+        type: string
+        default: CRITICAL
+      scanIgnoreUnfixed:
+        description: Whether the scan ignores vulnerabilities without a fix.
+        type: boolean
+        default: false
+      failOnVulnerabilities:
+        description: >-
+          Whether to fail if the scan finds any vulnerability. The image isn't
+          published in that case.
+        type: boolean
+        default: false
+    outputs:
+      name:
+        description: Full name of the published image without the version.
+        value: ${{ jobs.publish.outputs.name }}
+      version:
+        description: Version of the published image.
+        value: ${{ jobs.publish.outputs.version }}
+      digest:
+        description: Digest of the published image.
+        value: ${{ jobs.publish.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/docker-build.yaml
+    with:
+      path: ${{ inputs.path }}
+      platforms: ${{ inputs.platforms }}
+      sbom: ${{ inputs.sbom }}
+      scanSeverity: ${{ inputs.scanSeverity }}
+      scanIgnoreUnfixed: ${{ inputs.scanIgnoreUnfixed }}
+      failOnVulnerabilities: ${{ inputs.failOnVulnerabilities }}
+
+  publish:
+    name: Publish
+    needs: build
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    uses: ./.github/workflows/docker-publish.yaml
+    with:
+      artifactName: ${{ needs.build.outputs.artifactName }}
+      registry: ${{ inputs.registry }}
+      repository: ${{ inputs.repository }}
+      sign: ${{ inputs.sign }}
+      provenance: ${{ inputs.provenance }}
+      # Already scanned by the build
+      scan: false
