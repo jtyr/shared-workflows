@@ -28,9 +28,18 @@
     {
       "description": "Don't wait for releases of our own repositories",
       "matchPackageNames": [
+        "ghcr.io/jtyr/**",
         "jtyr/**"
       ],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Release updates of the workflows and actions",
+      "matchFileNames": [
+        ".github/actions/**",
+        ".github/workflows/**"
+      ],
+      "semanticCommitType": "fix"
     }
   ]
 }
