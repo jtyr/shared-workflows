@@ -1,0 +1,36 @@
+name: Publish image
+description: >-
+  Push an OCI archive into a registry. Fails if the version already exists.
+  Requires Crane and being logged in to the registry.
+
+inputs:
+  archive:
+    description: Path to the OCI archive created by the `assemble-image` action.
+    required: true
+  repository:
+    description: >-
+      Registry and repository without the image name (e.g.
+      `ghcr.io/jtyr/docker/docker-factory`).
+    required: true
+
+outputs:
+  name:
+    description: Full name of the published image without the version.
+    value: ${{ steps.publish.outputs.name }}
+  version:
+    description: Version of the published image.
+    value: ${{ steps.publish.outputs.version }}
+  digest:
+    description: Digest of the published image.
+    value: ${{ steps.publish.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Publish image
+      id: publish
+      shell: bash
+      env:
+        ARCHIVE: ${{ inputs.archive }}
+        REPOSITORY: ${{ inputs.repository }}
+      run: $GITHUB_ACTION_PATH/scripts/publish-image.sh

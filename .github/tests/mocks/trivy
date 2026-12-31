@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+# Mocked Trivy:
+#   TRIVY_LOG    file to which all calls are logged
+#   TRIVY_ERROR  error returned by the scan
+#   FINDINGS     JSON list of the vulnerabilities found by the scan
+
+echo "$*" >> "$TRIVY_LOG"
+
+if [[ -n ${TRIVY_ERROR:-} ]]; then
+    echo "$TRIVY_ERROR" >&2
+    exit 1
+fi
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --input) jq --exit-status '.manifests | length == 1' "$2/index.json" > /dev/null || exit 1 ;;
+        --output) echo "{\"Results\": [{\"Vulnerabilities\": $FINDINGS}]}" > "$2" ;;
+    esac
+    shift
+done

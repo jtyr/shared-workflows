@@ -1,0 +1,36 @@
+name: Scan image
+description: >-
+  Scan all platforms of an OCI archive for vulnerabilities by Trivy and add the
+  findings to the job summary. Requires Trivy.
+
+inputs:
+  archive:
+    description: Path to the OCI archive.
+    required: true
+  severity:
+    description: Severities to report, separated by a comma.
+    default: CRITICAL
+  ignoreUnfixed:
+    description: Whether to ignore vulnerabilities without a fix.
+    default: "false"
+  failOnVulnerabilities:
+    description: Whether to fail if any vulnerability is found.
+    default: "false"
+
+outputs:
+  count:
+    description: Number of the vulnerabilities found.
+    value: ${{ steps.scan.outputs.count }}
+
+runs:
+  using: composite
+  steps:
+    - name: Scan image
+      id: scan
+      shell: bash
+      env:
+        ARCHIVE: ${{ inputs.archive }}
+        FAIL_ON_VULNERABILITIES: ${{ inputs.failOnVulnerabilities }}
+        IGNORE_UNFIXED: ${{ inputs.ignoreUnfixed }}
+        SEVERITY: ${{ inputs.severity }}
+      run: $GITHUB_ACTION_PATH/scripts/scan-image.sh

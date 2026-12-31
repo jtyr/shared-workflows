@@ -1,0 +1,36 @@
+name: Assemble image
+description: >-
+  Combine OCI archives built for individual platforms into a single
+  multi-platform OCI archive.
+
+inputs:
+  directory:
+    description: Directory with the OCI archives (`*.tar`), one per platform.
+    required: true
+  name:
+    description: Name of the image. Stored in the archive.
+    required: true
+  version:
+    description: Version of the image. Stored in the archive.
+    required: true
+  destination:
+    description: Path to the created archive.
+    required: true
+
+outputs:
+  digest:
+    description: Digest of the image.
+    value: ${{ steps.assemble.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Assemble image
+      id: assemble
+      shell: bash
+      env:
+        DESTINATION: ${{ inputs.destination }}
+        DIRECTORY: ${{ inputs.directory }}
+        IMAGE_NAME: ${{ inputs.name }}
+        IMAGE_VERSION: ${{ inputs.version }}
+      run: $GITHUB_ACTION_PATH/scripts/assemble-image.sh

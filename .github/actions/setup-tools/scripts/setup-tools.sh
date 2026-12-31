@@ -54,6 +54,16 @@ function install_bats() {
     "$tmp_dir/bats/install.sh" "$(dirname "$bin_dir")"
 }
 
+function install_crane() {
+    require_env CRANE_VERSION
+
+    local archive
+    archive="go-containerregistry_Linux_$(arch x86_64 arm64).tar.gz"
+
+    download_asset google/go-containerregistry "$CRANE_VERSION" "$archive"
+    install_from_archive "$archive" crane
+}
+
 function install_helm() {
     require_env HELM_VERSION HELM_UNITTEST_VERSION
 
@@ -104,6 +114,16 @@ function install_shellcheck() {
     install_from_archive "$archive" "shellcheck-$SHELLCHECK_VERSION/shellcheck"
 }
 
+function install_trivy() {
+    require_env TRIVY_VERSION
+
+    local archive
+    archive="trivy_${TRIVY_VERSION#v}_Linux-$(arch 64bit ARM64).tar.gz"
+
+    download_asset aquasecurity/trivy "$TRIVY_VERSION" "$archive"
+    install_from_archive "$archive" trivy
+}
+
 function main() {
     local cmd=${1:-}
 
@@ -116,11 +136,13 @@ function main() {
 
     case $cmd in
         bats) install_bats ;;
+        crane) install_crane ;;
         helm) install_helm ;;
         helm-docs) install_helm_docs ;;
         kubeconform) install_kubeconform ;;
         shellcheck) install_shellcheck ;;
-        *) fail "Usage: $0 {bats|helm|helm-docs|kubeconform|shellcheck}" ;;
+        trivy) install_trivy ;;
+        *) fail "Usage: $0 {bats|crane|helm|helm-docs|kubeconform|shellcheck|trivy}" ;;
     esac
 }
 
