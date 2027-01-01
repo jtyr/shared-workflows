@@ -20,6 +20,9 @@ inputs:
   installKubeconform:
     description: Whether to install Kubeconform.
     default: "false"
+  installPreCommit:
+    description: Whether to install pre-commit. It needs Python.
+    default: "false"
   installShellcheck:
     description: Whether to install ShellCheck.
     default: "false"
@@ -80,6 +83,15 @@ runs:
         # renovate: datasource=github-releases depName=yannh/kubeconform
         KUBECONFORM_VERSION: v0.8.0
       run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh kubeconform
+
+    - name: Install pre-commit
+      if: inputs.installPreCommit == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=pre-commit/pre-commit
+        PRE_COMMIT_VERSION: v4.7.0
+      run: $GITHUB_ACTION_PATH/scripts/setup-tools.sh pre-commit
 
     - name: Install ShellCheck
       if: inputs.installShellcheck == 'true'

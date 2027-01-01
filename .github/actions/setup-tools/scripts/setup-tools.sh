@@ -104,6 +104,15 @@ function install_kubeconform() {
     install_from_archive "$archive" kubeconform
 }
 
+function install_pre_commit() {
+    require_env PRE_COMMIT_VERSION
+
+    local asset="pre-commit-${PRE_COMMIT_VERSION#v}.pyz"
+
+    download_asset pre-commit/pre-commit "$PRE_COMMIT_VERSION" "$asset"
+    install "$tmp_dir/$asset" "$bin_dir/pre-commit"
+}
+
 function install_shellcheck() {
     require_env SHELLCHECK_VERSION
 
@@ -140,9 +149,10 @@ function main() {
         helm) install_helm ;;
         helm-docs) install_helm_docs ;;
         kubeconform) install_kubeconform ;;
+        pre-commit) install_pre_commit ;;
         shellcheck) install_shellcheck ;;
         trivy) install_trivy ;;
-        *) fail "Usage: $0 {bats|crane|helm|helm-docs|kubeconform|shellcheck|trivy}" ;;
+        *) fail "Usage: $0 {bats|crane|helm|helm-docs|kubeconform|pre-commit|shellcheck|trivy}" ;;
     esac
 }
 
